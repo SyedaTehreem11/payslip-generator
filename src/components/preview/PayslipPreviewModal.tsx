@@ -2,7 +2,7 @@ import * as React from 'react';
 import { PayslipData } from '../../types/payslip';
 import { PayslipDocument } from './PayslipDocument';
 import { Button } from '../ui/button';
-import { generatePdfFilename } from '../../utils/dateUtils';
+import { generatePdfFilename, parseYearMonth, MONTH_NAMES } from '../../utils/dateUtils';
 import html2pdf from 'html2pdf.js';
 import {
   Download,
@@ -29,10 +29,12 @@ export const PayslipPreviewModal: React.FC<PayslipPreviewModalProps> = ({
   const [isGeneratingPdf, setIsGeneratingPdf] = React.useState(false);
   const [downloadSuccess, setDownloadSuccess] = React.useState(false);
 
-  const pdfFilename = generatePdfFilename(
-    data.employee.fullName,
-    data.payPeriod.salaryMonth
-  );
+  const employeeName = data.employee.fullName
+    ? data.employee.fullName.trim().replace(/[^a-zA-Z0-9]/g, '')
+    : 'Employee';
+  const { year, month } = parseYearMonth(data.payPeriod.salaryMonth);
+  const monthYear = `${MONTH_NAMES[month - 1]}${year}`;
+  const pdfFilename = `${employeeName}_Payslip_${monthYear}.pdf`;
 
   const handleDownloadPdf = async () => {
     if (!printDocRef.current) return;
@@ -41,21 +43,11 @@ export const PayslipPreviewModal: React.FC<PayslipPreviewModalProps> = ({
 
     try {
       const opt = {
-        margin: [8, 8, 8, 8] as [number, number, number, number],
-        filename: pdfFilename,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: {
-          scale: 2,
-          useCORS: true,
-          logging: false,
-          letterRendering: true,
-          windowWidth: 1024,
-        },
-        jsPDF: {
-          unit: 'mm',
-          format: 'a4',
-          orientation: 'portrait' as const,
-        },
+        margin:       0.2, // 0.2 inches margin
+        filename:     `${employeeName}_Payslip_${monthYear}.pdf`,
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true },
+        jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
       };
 
       await html2pdf().set(opt).from(printDocRef.current).save();
