@@ -2,7 +2,7 @@ import * as React from 'react';
 import { PayslipData } from '../../types/payslip';
 import { PayslipDocument } from './PayslipDocument';
 import { Button } from '../ui/button';
-import { generatePdfFilename, parseYearMonth, MONTH_NAMES } from '../../utils/dateUtils';
+import { parseYearMonth, MONTH_NAMES } from '../../utils/dateUtils';
 import html2pdf from 'html2pdf.js';
 import {
   Download,
@@ -66,9 +66,9 @@ export const PayslipPreviewModal: React.FC<PayslipPreviewModalProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 flex flex-col pb-16">
+    <div className="min-h-screen bg-[#F7F5F0] flex flex-col pb-16">
       {/* Sticky Action Navigation Bar */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 py-3.5 shadow-xs">
+      <header className="sticky top-0 z-30 bg-[#FAF9F6]/95 backdrop-blur-md border-b border-[#EAE6DC] px-4 sm:px-8 py-3.5 shadow-xs">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           {/* Back button & Title */}
           <div className="flex items-center gap-3 w-full sm:w-auto">
@@ -76,16 +76,16 @@ export const PayslipPreviewModal: React.FC<PayslipPreviewModalProps> = ({
               variant="outline"
               size="sm"
               onClick={onBackToEdit}
-              className="gap-1.5 text-slate-700"
+              className="gap-1.5 text-[#2D2D2D]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Back to Edit</span>
             </Button>
-            <div className="hidden sm:block h-5 w-px bg-slate-200" />
-            <div className="flex items-center gap-1.5 text-xs text-slate-500 truncate">
-              <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+            <div className="hidden sm:block h-5 w-px bg-[#EAE6DC]" />
+            <div className="flex items-center gap-1.5 text-xs text-[#6B655B] truncate">
+              <Sparkles className="h-3.5 w-3.5 text-[#B8860B]" />
               <span>PDF Target: </span>
-              <span className="font-mono font-semibold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+              <span className="font-mono font-semibold text-[#2D2D2D] bg-[#F4F1EA] px-2 py-0.5 rounded-md border border-[#EAE6DC]">
                 {pdfFilename}
               </span>
             </div>
@@ -97,18 +97,19 @@ export const PayslipPreviewModal: React.FC<PayslipPreviewModalProps> = ({
               variant="secondary"
               size="sm"
               onClick={handlePrint}
-              className="text-slate-700"
+              className="text-[#2D2D2D]"
             >
-              <Printer className="h-4 w-4 text-slate-500" />
+              <Printer className="h-4 w-4 text-[#8C8275]" />
               <span>Print</span>
             </Button>
 
             <Button
+              type="button"
               variant="primary"
               size="sm"
               onClick={handleDownloadPdf}
               disabled={isGeneratingPdf}
-              className="bg-indigo-600 hover:bg-indigo-700 shadow-sm"
+              className="shadow-sm"
             >
               {isGeneratingPdf ? (
                 <>
@@ -129,10 +130,11 @@ export const PayslipPreviewModal: React.FC<PayslipPreviewModalProps> = ({
             </Button>
 
             <Button
+              type="button"
               variant="teal"
               size="sm"
               onClick={onNewPayslip}
-              className="bg-teal-600 hover:bg-teal-700"
+              className="shadow-xs"
             >
               <PlusCircle className="h-4 w-4" />
               <span>New Payslip</span>
@@ -144,7 +146,7 @@ export const PayslipPreviewModal: React.FC<PayslipPreviewModalProps> = ({
       {/* Main Preview Container */}
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 pt-6">
         {downloadSuccess && (
-          <div className="max-w-[800px] mx-auto mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center justify-between">
+          <div className="max-w-[760px] mx-auto mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium flex items-center justify-between">
             <div className="flex items-center gap-2">
               <FileCheck className="h-4 w-4 text-emerald-600" />
               <span>

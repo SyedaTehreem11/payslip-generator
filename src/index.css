@@ -4,11 +4,11 @@
 
 @layer base {
   * {
-    border-color: #E2E8F0;
+    border-color: #E8E4DA;
   }
   body {
-    background-color: #F8FAFC;
-    color: #1E293B;
+    background-color: #F7F5F0;
+    color: #2D2D2D;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
 }
@@ -17,7 +17,7 @@
 @media print {
   body {
     background: #ffffff !important;
-    color: #000000 !important;
+    color: #2D2D2D !important;
   }
   
   header,

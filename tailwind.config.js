@@ -8,26 +8,39 @@ export default {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#4F46E5', // Indigo
-          hover: '#4338CA',
-          light: '#EEF2FF',
-          dark: '#3730A3',
+          DEFAULT: '#B8860B', // Dark Goldenrod
+          hover: '#996515',
+          light: '#FDFBF7',
+          gold: '#C5A059',
+          dark: '#855E06',
         },
-        accent: {
-          DEFAULT: '#14B8A6', // Teal
-          hover: '#0D9488',
-          light: '#F0FDFA',
+        charcoal: {
+          DEFAULT: '#2D2D2D',
+          light: '#4A4A4A',
+          dark: '#1A1A1A',
         },
-        slate: {
-          50: '#F8FAFC',
+        beige: {
+          50: '#FDFCF7',
+          100: '#FAF9F6', // Soft beige for cards
+          200: '#F4F1EA',
+          300: '#EBE6DC',
+        },
+        gold: {
+          50: '#FDFBF7',
+          100: '#FAF4E6',
+          200: '#F4E7C5',
+          500: '#C5A059',
+          600: '#B8860B',
+          700: '#996515',
+          800: '#7B5210',
         }
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
       },
       boxShadow: {
-        'soft': '0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -2px rgba(0, 0, 0, 0.04)',
-        'soft-lg': '0 10px 25px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.03)',
+        'soft': '0 2px 15px -3px rgba(184, 134, 11, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04)',
+        'soft-lg': '0 10px 25px -3px rgba(184, 134, 11, 0.12), 0 4px 6px -2px rgba(0, 0, 0, 0.03)',
       }
     },
   },

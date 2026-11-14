@@ -22,7 +22,7 @@ export const BankSection: React.FC<BankSectionProps> = ({ data, onChange }) => {
     <Card>
       <CardHeader>
         <CardTitle>
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FAF4E6] text-[#B8860B]">
             <Landmark className="h-4 w-4" />
           </div>
           Bank Details

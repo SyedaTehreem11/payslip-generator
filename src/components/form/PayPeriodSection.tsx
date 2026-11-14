@@ -4,7 +4,6 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../ui
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Select } from '../ui/select';
-import { Badge } from '../ui/badge';
 import {
   getMonthDateRange,
   resolvePayDate,
@@ -44,7 +43,7 @@ export const PayPeriodSection: React.FC<PayPeriodSectionProps> = ({ data, onChan
     <Card>
       <CardHeader>
         <CardTitle>
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FAF4E6] text-[#B8860B]">
             <CalendarDays className="h-4 w-4" />
           </div>
           Pay Period & Pay Date
@@ -80,8 +79,8 @@ export const PayPeriodSection: React.FC<PayPeriodSectionProps> = ({ data, onChan
                   className={cn(
                     'px-2.5 py-1 rounded-md transition-all',
                     !data.isCustomPeriod
-                      ? 'bg-indigo-100 text-indigo-700 font-semibold'
-                      : 'text-slate-500 hover:text-slate-800'
+                      ? 'bg-[#FAF4E6] text-[#8B6508] font-semibold border border-[#E8D7B0]'
+                      : 'text-[#6B655B] hover:text-[#2D2D2D]'
                   )}
                 >
                   By Month
@@ -92,8 +91,8 @@ export const PayPeriodSection: React.FC<PayPeriodSectionProps> = ({ data, onChan
                   className={cn(
                     'px-2.5 py-1 rounded-md transition-all',
                     data.isCustomPeriod
-                      ? 'bg-indigo-100 text-indigo-700 font-semibold'
-                      : 'text-slate-500 hover:text-slate-800'
+                      ? 'bg-[#FAF4E6] text-[#8B6508] font-semibold border border-[#E8D7B0]'
+                      : 'text-[#6B655B] hover:text-[#2D2D2D]'
                   )}
                 >
                   Custom Range
@@ -110,11 +109,11 @@ export const PayPeriodSection: React.FC<PayPeriodSectionProps> = ({ data, onChan
                   options={monthsList}
                 />
                 {/* Auto-display date range below month */}
-                <div className="flex items-center gap-2 p-2.5 rounded-lg bg-indigo-50/70 border border-indigo-100/80 text-xs text-indigo-900">
-                  <Clock className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
+                <div className="flex items-center gap-2 p-2.5 rounded-lg bg-[#FAF4E6] border border-[#E8D7B0] text-xs text-[#8B6508]">
+                  <Clock className="h-3.5 w-3.5 text-[#B8860B] shrink-0" />
                   <span>
                     Auto-calculated Period:{' '}
-                    <strong className="font-semibold">{monthRangeInfo.formattedRange}</strong>
+                    <strong className="font-semibold text-[#6B4E06]">{monthRangeInfo.formattedRange}</strong>
                   </span>
                 </div>
               </div>
@@ -122,7 +121,7 @@ export const PayPeriodSection: React.FC<PayPeriodSectionProps> = ({ data, onChan
               <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <span className="text-[11px] font-medium text-slate-500 block mb-1">
+                    <span className="text-[11px] font-medium text-[#6B655B] block mb-1">
                       Start Date
                     </span>
                     <Input
@@ -132,7 +131,7 @@ export const PayPeriodSection: React.FC<PayPeriodSectionProps> = ({ data, onChan
                     />
                   </div>
                   <div>
-                    <span className="text-[11px] font-medium text-slate-500 block mb-1">
+                    <span className="text-[11px] font-medium text-[#6B655B] block mb-1">
                       End Date
                     </span>
                     <Input
@@ -143,11 +142,11 @@ export const PayPeriodSection: React.FC<PayPeriodSectionProps> = ({ data, onChan
                   </div>
                 </div>
                 {/* Auto-display custom date range */}
-                <div className="flex items-center gap-2 p-2.5 rounded-lg bg-indigo-50/70 border border-indigo-100/80 text-xs text-indigo-900">
-                  <Clock className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
+                <div className="flex items-center gap-2 p-2.5 rounded-lg bg-[#FAF4E6] border border-[#E8D7B0] text-xs text-[#8B6508]">
+                  <Clock className="h-3.5 w-3.5 text-[#B8860B] shrink-0" />
                   <span>
                     Custom Period:{' '}
-                    <strong className="font-semibold">{customRangeFormatted}</strong>
+                    <strong className="font-semibold text-[#6B4E06]">{customRangeFormatted}</strong>
                   </span>
                 </div>
               </div>
@@ -155,8 +154,8 @@ export const PayPeriodSection: React.FC<PayPeriodSectionProps> = ({ data, onChan
           </div>
         </div>
 
-        {/* Pay Date Dropdown - EXACTLY 6 Options */}
-        <div className="pt-3 border-t border-slate-100">
+        {/* Pay Date Dropdown - EXACTLY 6 Options (PRESERVED) */}
+        <div className="pt-3 border-t border-[#EAE6DC]">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
               <Label htmlFor="payDateOption">Pay Date</Label>
@@ -190,17 +189,17 @@ export const PayPeriodSection: React.FC<PayPeriodSectionProps> = ({ data, onChan
 
             {/* Display the resolved actual date below dropdown */}
             <div className="flex flex-col justify-end">
-              <div className="p-3.5 rounded-xl bg-teal-50/80 border border-teal-200/80 text-teal-900">
-                <span className="text-[11px] font-semibold text-teal-700 uppercase tracking-wider block">
+              <div className="p-3.5 rounded-xl bg-[#FAF4E6] border border-[#E8D7B0] text-[#8B6508]">
+                <span className="text-[11px] font-semibold text-[#8B6508] uppercase tracking-wider block">
                   Resolved Payment Date
                 </span>
                 <div className="flex items-center gap-2 mt-1">
-                  <CheckCircle2 className="h-4 w-4 text-teal-600 shrink-0" />
-                  <span className="text-sm font-bold text-teal-950">
+                  <CheckCircle2 className="h-4 w-4 text-[#B8860B] shrink-0" />
+                  <span className="text-sm font-bold text-[#553E05]">
                     {resolvedPaymentDate}
                   </span>
                 </div>
-                <p className="text-[11px] text-teal-700/80 mt-1">
+                <p className="text-[11px] text-[#7E6018] mt-1">
                   This exact date will appear on the printed payslip as the disbursement date.
                 </p>
               </div>

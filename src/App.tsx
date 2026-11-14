@@ -137,7 +137,7 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-800 font-sans flex">
+    <div className="min-h-screen bg-[#F7F5F0] text-[#2D2D2D] font-sans flex">
       {/* Sidebar (Fixed on desktop, collapsible on mobile) */}
       <Sidebar
         isOpen={isSidebarOpen}
@@ -162,8 +162,8 @@ export function App() {
 
         {/* Notification Toast */}
         {saveToast && (
-          <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-soft-lg flex items-center gap-2.5 text-xs font-medium animate-in fade-in slide-in-from-bottom-3 duration-200">
-            <FileCheck2 className="h-4 w-4 text-teal-400" />
+          <div className="fixed bottom-6 right-6 z-50 bg-[#2D2D2D] text-white px-4 py-3 rounded-xl shadow-soft-lg flex items-center gap-2.5 text-xs font-medium animate-in fade-in slide-in-from-bottom-3 duration-200 border border-[#4A4A4A]">
+            <FileCheck2 className="h-4 w-4 text-[#C5A059]" />
             <span>{saveToast}</span>
           </div>
         )}
@@ -171,20 +171,21 @@ export function App() {
         {/* Content Container */}
         <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
           {/* Top Banner with Quick Sample action */}
-          <div className="rounded-2xl bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 text-white p-5 sm:p-6 shadow-soft flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="rounded-2xl bg-gradient-to-r from-[#2D2D2D] via-[#383126] to-[#1F1B14] text-white p-5 sm:p-6 shadow-soft flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-teal-300">
-                  Client-Side Payslip Studio
+                <span className="text-xs font-bold uppercase tracking-wider text-[#C5A059]">
+                  Payslip Studio
                 </span>
-                <span className="bg-white/10 text-white text-[10px] px-2 py-0.5 rounded-full font-semibold">
-                  100% Private
+                {/* Requirement 2: Simple badge that says "Unlimited Payslips" */}
+                <span className="bg-white/10 text-[#F4E7C5] text-[10px] px-2 py-0.5 rounded-full font-semibold border border-white/10">
+                  Unlimited Payslips
                 </span>
               </div>
               <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">
                 Create & Export Clean PDF Payslips
               </h1>
-              <p className="text-xs text-indigo-200 max-w-xl">
+              <p className="text-xs text-[#EAE6DC] max-w-xl">
                 Unlimited generations, instant hour conversion, live currency formatting, and standard A4 PDF export.
               </p>
             </div>
@@ -197,7 +198,7 @@ export function App() {
                 onClick={handleLoadSample}
                 className="bg-white/10 hover:bg-white/20 text-white border-white/20 hover:border-white/40 text-xs shadow-xs"
               >
-                <Sparkles className="h-3.5 w-3.5 text-teal-300 mr-1.5" />
+                <Sparkles className="h-3.5 w-3.5 text-[#C5A059] mr-1.5" />
                 Try Sample Data
               </Button>
               <Button
@@ -266,7 +267,7 @@ export function App() {
               />
 
               {/* Bottom Actions Bar */}
-              <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-soft flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-[#EAE6DC] shadow-soft flex flex-col sm:flex-row items-center justify-between gap-3">
                 <Button
                   type="button"
                   variant="outline"
@@ -274,7 +275,7 @@ export function App() {
                   onClick={handleSaveDraft}
                   className="w-full sm:w-auto"
                 >
-                  <Save className="h-4 w-4 mr-2 text-slate-500" />
+                  <Save className="h-4 w-4 mr-2 text-[#8C8275]" />
                   Save as Draft
                 </Button>
 
@@ -284,7 +285,7 @@ export function App() {
                     variant="primary"
                     size="lg"
                     onClick={handleGenerate}
-                    className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 shadow-soft font-semibold"
+                    className="w-full sm:w-auto shadow-soft font-semibold"
                   >
                     <Eye className="h-4 w-4 mr-2" />
                     Generate Payslip Preview

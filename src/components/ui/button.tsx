@@ -13,17 +13,17 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variants = {
       primary:
-        'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm focus:ring-indigo-500 active:bg-indigo-800',
+        'bg-[#B8860B] hover:bg-[#996515] text-white shadow-sm focus:ring-[#C5A059] active:bg-[#855E06]',
       teal:
-        'bg-teal-600 hover:bg-teal-700 text-white shadow-sm focus:ring-teal-500 active:bg-teal-800',
+        'bg-[#C5A059] hover:bg-[#B8860B] text-white shadow-sm focus:ring-[#C5A059] active:bg-[#996515]',
       secondary:
-        'bg-slate-100 hover:bg-slate-200 text-slate-800 focus:ring-slate-400 active:bg-slate-300',
+        'bg-[#FAF9F6] hover:bg-[#F4F1EA] text-[#2D2D2D] border border-[#E8E4DA] focus:ring-[#C5A059] active:bg-[#EBE6DC]',
       outline:
-        'border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 shadow-sm focus:ring-indigo-500 active:bg-slate-100',
+        'border border-[#E0DBCF] bg-white hover:bg-[#FAF9F6] text-[#2D2D2D] shadow-sm focus:ring-[#C5A059] active:bg-[#F4F1EA]',
       ghost:
-        'text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:ring-slate-400',
+        'text-[#4A4A4A] hover:text-[#2D2D2D] hover:bg-[#FAF9F6] focus:ring-[#C5A059]',
       danger:
-        'bg-rose-50 hover:bg-rose-100 text-rose-600 hover:text-rose-700 focus:ring-rose-400 border border-rose-200',
+        'bg-rose-50 hover:bg-rose-100 text-rose-700 hover:text-rose-800 focus:ring-rose-400 border border-rose-200',
     };
 
     const sizes = {

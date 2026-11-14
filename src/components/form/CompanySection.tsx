@@ -26,7 +26,6 @@ export const CompanySection: React.FC<CompanySectionProps> = ({ data, onChange }
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Check size limit (e.g. 2MB max for clean localStorage storage)
     if (file.size > 3 * 1024 * 1024) {
       alert('Logo file size is too large. Please select an image under 3MB.');
       return;
@@ -53,7 +52,7 @@ export const CompanySection: React.FC<CompanySectionProps> = ({ data, onChange }
     <Card>
       <CardHeader>
         <CardTitle>
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FAF4E6] text-[#B8860B]">
             <Building2 className="h-4 w-4" />
           </div>
           Company Details
@@ -66,9 +65,9 @@ export const CompanySection: React.FC<CompanySectionProps> = ({ data, onChange }
         {/* Logo Upload */}
         <div>
           <Label>Company Logo</Label>
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-3.5 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 hover:bg-slate-50 transition-colors">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-3.5 rounded-xl border border-dashed border-[#DCD5C5] bg-white/70 hover:bg-white transition-colors">
             {data.logo ? (
-              <div className="relative group flex items-center justify-center h-16 w-24 bg-white rounded-lg border border-slate-200 overflow-hidden shadow-xs shrink-0">
+              <div className="relative group flex items-center justify-center h-16 w-24 bg-white rounded-lg border border-[#EAE6DC] overflow-hidden shadow-xs shrink-0">
                 <img
                   src={data.logo}
                   alt="Company Logo Preview"
@@ -76,8 +75,8 @@ export const CompanySection: React.FC<CompanySectionProps> = ({ data, onChange }
                 />
               </div>
             ) : (
-              <div className="flex items-center justify-center h-16 w-24 bg-white rounded-lg border border-slate-200 text-slate-400 shrink-0">
-                <ImageIcon className="h-6 w-6 stroke-1 text-slate-300" />
+              <div className="flex items-center justify-center h-16 w-24 bg-[#FAF9F6] rounded-lg border border-[#EAE6DC] text-[#9E988E] shrink-0">
+                <ImageIcon className="h-6 w-6 stroke-1 text-[#C5A059]" />
               </div>
             )}
 
@@ -96,9 +95,9 @@ export const CompanySection: React.FC<CompanySectionProps> = ({ data, onChange }
                   variant="outline"
                   size="sm"
                   onClick={() => fileInputRef.current?.click()}
-                  className="bg-white hover:bg-slate-100"
+                  className="bg-white hover:bg-[#FAF9F6]"
                 >
-                  <Upload className="h-3.5 w-3.5 text-slate-600" />
+                  <Upload className="h-3.5 w-3.5 text-[#6B655B]" />
                   {data.logo ? 'Change Logo' : 'Upload Logo'}
                 </Button>
 
@@ -114,7 +113,7 @@ export const CompanySection: React.FC<CompanySectionProps> = ({ data, onChange }
                   </Button>
                 )}
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[#7E776C]">
                 Supports PNG, JPG, WEBP, SVG (stored safely in local storage)
               </p>
             </div>

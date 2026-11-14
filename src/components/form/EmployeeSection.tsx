@@ -22,7 +22,7 @@ export const EmployeeSection: React.FC<EmployeeSectionProps> = ({
     <Card className={isNameMissing ? 'border-rose-300 ring-2 ring-rose-100' : ''}>
       <CardHeader>
         <CardTitle>
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FAF4E6] text-[#B8860B]">
             <User className="h-4 w-4" />
           </div>
           Employee Details
@@ -45,7 +45,7 @@ export const EmployeeSection: React.FC<EmployeeSectionProps> = ({
               className={isNameMissing ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-100' : ''}
             />
             {isNameMissing && (
-              <p className="mt-1 text-xs text-rose-500 font-medium">
+              <p className="mt-1 text-xs text-rose-600 font-medium">
                 Employee full name is required
               </p>
             )}

@@ -12,7 +12,7 @@ export const Label = React.forwardRef<HTMLLabelElement, LabelProps>(
       <label
         ref={ref}
         className={cn(
-          'flex items-center text-xs font-semibold text-slate-700 tracking-wide mb-1.5 select-none',
+          'flex items-center text-xs font-semibold text-[#2D2D2D] tracking-wide mb-1.5 select-none',
           className
         )}
         {...props}
@@ -20,7 +20,7 @@ export const Label = React.forwardRef<HTMLLabelElement, LabelProps>(
         <span>{children}</span>
         {required && <span className="ml-1 text-rose-500 font-bold">*</span>}
         {optional && (
-          <span className="ml-1.5 text-[11px] font-normal text-slate-400">
+          <span className="ml-1.5 text-[11px] font-normal text-[#7E776C]">
             (Optional)
           </span>
         )}
