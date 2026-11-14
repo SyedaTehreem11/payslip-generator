@@ -1,0 +1,358 @@
+import * as React from 'react';
+import { PayslipData, CURRENCIES } from '../../types/payslip';
+import {
+  calculateNetPay,
+  calculateGrossPay,
+  formatCurrency,
+  minutesToHours,
+  parseAmount,
+} from '../../utils/calculations';
+import {
+  getMonthDateRange,
+  resolvePayDate,
+  formatOrdinalDate,
+} from '../../utils/dateUtils';
+import { Building2, Landmark, Clock, Calendar, CheckCircle2 } from 'lucide-react';
+
+interface PayslipDocumentProps {
+  data: PayslipData;
+  innerRef?: React.RefObject<HTMLDivElement | null>;
+}
+
+export const PayslipDocument: React.FC<PayslipDocumentProps> = ({ data, innerRef }) => {
+  const currencySymbol = CURRENCIES[data.salary.currency]?.symbol || '$';
+  const currency = data.salary.currency;
+
+  const grossPay = calculateGrossPay(data.salary);
+  const netPay = calculateNetPay(data.salary);
+  const advance = parseAmount(data.salary.advance);
+
+  // Resolved dates
+  const monthRange = getMonthDateRange(data.payPeriod.salaryMonth);
+  const periodString = data.payPeriod.isCustomPeriod
+    ? `${formatOrdinalDate(data.payPeriod.customStartDate)} – ${formatOrdinalDate(data.payPeriod.customEndDate)}`
+    : monthRange.formattedRange;
+
+  const paymentDate = resolvePayDate(
+    data.payPeriod.payDateOption,
+    data.payPeriod.salaryMonth,
+    data.payPeriod.customPayDate
+  );
+
+  // Work durations
+  const totalWorkDisplay =
+    data.work.totalWorkFormat === 'minutes'
+      ? data.work.totalMinutes
+        ? `${data.work.totalMinutes} mins (${minutesToHours(data.work.totalMinutes).shortFormatted})`
+        : '0 mins (0.00 hrs)'
+      : data.work.otherWorkValue || 'N/A';
+
+  const totalWorkLabel =
+    data.work.totalWorkFormat === 'minutes'
+      ? 'Total Work Duration'
+      : data.work.otherWorkTitle || 'Other Work';
+
+  const overtimeDisplay = data.work.hasOvertime
+    ? data.work.overtimeFormat === 'minutes'
+      ? data.work.overtimeMinutes
+        ? `${data.work.overtimeMinutes} mins (${minutesToHours(data.work.overtimeMinutes).shortFormatted})`
+        : '0 mins'
+      : data.work.overtimeOther || 'Standard Overtime'
+    : null;
+
+  return (
+    <div
+      ref={innerRef}
+      id="payslip-to-print"
+      className="w-full max-w-[800px] mx-auto bg-white text-slate-800 p-8 sm:p-10 shadow-lg rounded-2xl border border-slate-200 print:shadow-none print:border-none print:p-6 print:max-w-none"
+      style={{
+        fontFamily: 'Inter, system-ui, sans-serif',
+        minHeight: '1050px',
+        backgroundColor: '#ffffff',
+      }}
+    >
+      {/* Top Header / Branding */}
+      <div className="flex flex-col sm:flex-row justify-between items-start gap-6 pb-6 border-b border-slate-200">
+        {/* Company Info & Logo */}
+        <div className="flex items-start gap-4">
+          {data.company.logo ? (
+            <div className="h-16 w-24 flex items-center justify-center p-1 rounded-lg border border-slate-200 bg-white shadow-2xs overflow-hidden shrink-0">
+              <img
+                src={data.company.logo}
+                alt={data.company.name || 'Company Logo'}
+                className="max-h-full max-w-full object-contain"
+              />
+            </div>
+          ) : (
+            <div className="h-16 w-16 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shrink-0">
+              <Building2 className="h-8 w-8 stroke-1.5" />
+            </div>
+          )}
+
+          <div>
+            <h1 className="text-xl font-bold text-slate-900 leading-snug">
+              {data.company.name || 'Company Name'}
+            </h1>
+            {data.company.address && (
+              <p className="text-xs text-slate-500 whitespace-pre-line mt-0.5 leading-relaxed max-w-sm">
+                {data.company.address}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs text-slate-500">
+              {data.company.taxNif && (
+                <span>
+                  <strong className="text-slate-700">Tax NIF:</strong> {data.company.taxNif}
+                </span>
+              )}
+              {data.company.phone && (
+                <span>
+                  <strong className="text-slate-700">Tel:</strong> {data.company.phone}
+                </span>
+              )}
+              {data.company.email && (
+                <span>
+                  <strong className="text-slate-700">Email:</strong> {data.company.email}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Payslip Badge & Meta */}
+        <div className="sm:text-right flex flex-col sm:items-end">
+          <span className="inline-block px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200/60 text-indigo-700 text-xs font-bold uppercase tracking-wider mb-2">
+            Official Payslip
+          </span>
+          <div className="text-xs text-slate-500 space-y-1">
+            <p>
+              <span className="text-slate-400">Payslip ID: </span>
+              <span className="font-mono font-medium text-slate-700">
+                #{data.id.slice(-8).toUpperCase()}
+              </span>
+            </p>
+            <p>
+              <span className="text-slate-400">Payment Date: </span>
+              <strong className="text-slate-800">{paymentDate}</strong>
+            </p>
+            <p>
+              <span className="text-slate-400">Frequency: </span>
+              <span className="font-medium text-slate-700">{data.payPeriod.frequency}</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Information Cards (Employee, Period, Bank) */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 my-6">
+        {/* Employee Info */}
+        <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-2">
+            Employee Details
+          </span>
+          <p className="text-sm font-bold text-slate-900">
+            {data.employee.fullName || 'Employee Full Name'}
+          </p>
+          {data.employee.email ? (
+            <p className="text-xs text-slate-500 mt-1 truncate">{data.employee.email}</p>
+          ) : (
+            <p className="text-xs text-slate-400 mt-1 italic">Email not provided</p>
+          )}
+        </div>
+
+        {/* Pay Period Info */}
+        <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-2">
+            Pay Period
+          </span>
+          <p className="text-xs font-bold text-indigo-700 leading-snug">
+            {periodString}
+          </p>
+          <p className="text-xs text-slate-500 mt-1.5 flex items-center gap-1">
+            <Calendar className="h-3.5 w-3.5 text-slate-400 inline" />
+            <span>Disbursed: <strong>{paymentDate}</strong></span>
+          </p>
+        </div>
+
+        {/* Bank Details */}
+        <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-2">
+            Disbursement Account
+          </span>
+          <p className="text-xs font-semibold text-slate-800">
+            {data.bank.bankName || 'Bank Name Not Specified'}
+          </p>
+          <p className="text-xs text-slate-600 mt-0.5">
+            {data.bank.beneficiaryName ? `A/C: ${data.bank.beneficiaryName}` : 'Beneficiary: —'}
+          </p>
+          <p className="text-[11px] font-mono text-slate-500 truncate mt-0.5">
+            {data.bank.iban ? `IBAN: ${data.bank.iban}` : 'IBAN: —'}
+          </p>
+        </div>
+      </div>
+
+      {/* Work Summary Ribbon */}
+      <div className="p-4 rounded-xl bg-teal-50/50 border border-teal-100 my-6">
+        <div className="flex items-center gap-2 mb-3">
+          <Clock className="h-4 w-4 text-teal-600" />
+          <h3 className="text-xs font-bold uppercase tracking-wider text-teal-900">
+            Attendance & Work Summary
+          </h3>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+          <div>
+            <span className="text-slate-500 block">{totalWorkLabel}</span>
+            <span className="font-bold text-slate-900 text-sm mt-0.5 block">
+              {totalWorkDisplay}
+            </span>
+          </div>
+
+          <div>
+            <span className="text-slate-500 block">Overtime</span>
+            <span className="font-bold text-slate-900 text-sm mt-0.5 block">
+              {overtimeDisplay || 'None'}
+            </span>
+          </div>
+
+          <div>
+            <span className="text-slate-500 block">Working Days</span>
+            <span className="font-bold text-slate-900 text-sm mt-0.5 block">
+              {data.work.workingDays ? `${data.work.workingDays} days` : '—'}
+            </span>
+          </div>
+
+          <div>
+            <span className="text-slate-500 block">Off Days</span>
+            <span className="font-bold text-slate-900 text-sm mt-0.5 block">
+              {data.work.offDays ? `${data.work.offDays} days` : '—'}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Salary Breakdown Table */}
+      <div className="my-6">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+          Compensation & Earnings Breakdown ({data.salary.currency})
+        </h3>
+        <div className="overflow-hidden rounded-xl border border-slate-200">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr className="bg-slate-100/80 text-slate-700 font-semibold border-b border-slate-200">
+                <th className="py-3 px-4">Description</th>
+                <th className="py-3 px-4">Category</th>
+                <th className="py-3 px-4 text-right">Amount ({currencySymbol})</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {/* Basic Salary */}
+              <tr className="hover:bg-slate-50/50">
+                <td className="py-2.5 px-4 font-medium text-slate-800">Basic Salary</td>
+                <td className="py-2.5 px-4 text-slate-500">Regular Fixed</td>
+                <td className="py-2.5 px-4 text-right font-medium text-slate-900">
+                  {formatCurrency(parseAmount(data.salary.basicSalary), currency)}
+                </td>
+              </tr>
+
+              {/* Full-time Work Salary */}
+              {(parseAmount(data.salary.fullTimeSalary) > 0 || data.salary.fullTimeSalary) && (
+                <tr className="hover:bg-slate-50/50">
+                  <td className="py-2.5 px-4 font-medium text-slate-800">Full-time Work Salary</td>
+                  <td className="py-2.5 px-4 text-slate-500">Standard Direct</td>
+                  <td className="py-2.5 px-4 text-right font-medium text-slate-900">
+                    {formatCurrency(parseAmount(data.salary.fullTimeSalary), currency)}
+                  </td>
+                </tr>
+              )}
+
+              {/* Overtime Work Salary */}
+              {(parseAmount(data.salary.overtimeSalary) > 0 || data.salary.overtimeSalary) && (
+                <tr className="hover:bg-slate-50/50">
+                  <td className="py-2.5 px-4 font-medium text-slate-800">Overtime Work Salary</td>
+                  <td className="py-2.5 px-4 text-slate-500">Additional Hours</td>
+                  <td className="py-2.5 px-4 text-right font-medium text-slate-900">
+                    {formatCurrency(parseAmount(data.salary.overtimeSalary), currency)}
+                  </td>
+                </tr>
+              )}
+
+              {/* Other (with custom label) */}
+              {(parseAmount(data.salary.otherAmount) > 0 || data.salary.otherAmount) && (
+                <tr className="hover:bg-slate-50/50">
+                  <td className="py-2.5 px-4 font-medium text-slate-800">
+                    {data.salary.otherLabel || 'Other Allowance'}
+                  </td>
+                  <td className="py-2.5 px-4 text-slate-500">Allowance / Bonus</td>
+                  <td className="py-2.5 px-4 text-right font-medium text-slate-900">
+                    {formatCurrency(parseAmount(data.salary.otherAmount), currency)}
+                  </td>
+                </tr>
+              )}
+
+              {/* Gross Earnings Total */}
+              <tr className="bg-slate-50/70 font-semibold border-t border-slate-200">
+                <td colSpan={2} className="py-2.5 px-4 text-slate-700">
+                  Total Gross Earnings
+                </td>
+                <td className="py-2.5 px-4 text-right text-indigo-700">
+                  {formatCurrency(grossPay, currency)}
+                </td>
+              </tr>
+
+              {/* Deductions: Advance */}
+              {advance > 0 && (
+                <tr className="bg-rose-50/40 text-rose-900">
+                  <td className="py-2.5 px-4 font-medium">Advance Payment Deduction</td>
+                  <td className="py-2.5 px-4 text-rose-600">Recovery / Advance</td>
+                  <td className="py-2.5 px-4 text-right font-medium text-rose-700">
+                    -{formatCurrency(advance, currency)}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Net Pay Callout */}
+      <div className="my-6 p-5 rounded-2xl bg-gradient-to-r from-indigo-900 to-indigo-950 text-white flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <span className="text-xs uppercase tracking-wider text-indigo-200 font-semibold">
+            Net Salary Payable
+          </span>
+          <p className="text-xs text-indigo-300 mt-0.5">
+            Total take-home disbursed for {data.employee.fullName || 'Employee'}
+          </p>
+        </div>
+        <div className="text-left sm:text-right">
+          <span className="text-3xl font-extrabold tracking-tight text-white block">
+            {formatCurrency(netPay, currency)}
+          </span>
+          <span className="text-[11px] text-teal-300 font-medium">
+            Paid in {CURRENCIES[currency]?.name || currency}
+          </span>
+        </div>
+      </div>
+
+      {/* Signatures / Footer */}
+      <div className="pt-8 border-t border-slate-200 mt-10">
+        <div className="grid grid-cols-2 gap-8 text-xs text-slate-500 mb-6">
+          <div>
+            <div className="h-10 border-b border-dashed border-slate-300 mb-2"></div>
+            <p className="font-semibold text-slate-700">Employer / Authorized Signature</p>
+            <p className="text-[11px] text-slate-400">Date: {paymentDate}</p>
+          </div>
+          <div>
+            <div className="h-10 border-b border-dashed border-slate-300 mb-2"></div>
+            <p className="font-semibold text-slate-700">Employee Signature</p>
+            <p className="text-[11px] text-slate-400">Received & Confirmed</p>
+          </div>
+        </div>
+
+        <div className="text-center text-[11px] text-slate-400 pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2">
+          <span>This is an official system-generated payslip generated via Payslip Generator Portal.</span>
+          <span>Timestamp: {new Date().toLocaleDateString()}</span>
+        </div>
+      </div>
+    </div>
+  );
+};

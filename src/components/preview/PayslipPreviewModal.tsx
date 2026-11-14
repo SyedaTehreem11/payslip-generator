@@ -1,0 +1,171 @@
+import * as React from 'react';
+import { PayslipData } from '../../types/payslip';
+import { PayslipDocument } from './PayslipDocument';
+import { Button } from '../ui/button';
+import { generatePdfFilename } from '../../utils/dateUtils';
+import html2pdf from 'html2pdf.js';
+import {
+  Download,
+  ArrowLeft,
+  PlusCircle,
+  Printer,
+  FileCheck,
+  Loader2,
+  Sparkles,
+} from 'lucide-react';
+
+interface PayslipPreviewModalProps {
+  data: PayslipData;
+  onBackToEdit: () => void;
+  onNewPayslip: () => void;
+}
+
+export const PayslipPreviewModal: React.FC<PayslipPreviewModalProps> = ({
+  data,
+  onBackToEdit,
+  onNewPayslip,
+}) => {
+  const printDocRef = React.useRef<HTMLDivElement>(null);
+  const [isGeneratingPdf, setIsGeneratingPdf] = React.useState(false);
+  const [downloadSuccess, setDownloadSuccess] = React.useState(false);
+
+  const pdfFilename = generatePdfFilename(
+    data.employee.fullName,
+    data.payPeriod.salaryMonth
+  );
+
+  const handleDownloadPdf = async () => {
+    if (!printDocRef.current) return;
+    setIsGeneratingPdf(true);
+    setDownloadSuccess(false);
+
+    try {
+      const opt = {
+        margin: [8, 8, 8, 8] as [number, number, number, number],
+        filename: pdfFilename,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          logging: false,
+          letterRendering: true,
+          windowWidth: 1024,
+        },
+        jsPDF: {
+          unit: 'mm',
+          format: 'a4',
+          orientation: 'portrait' as const,
+        },
+      };
+
+      await html2pdf().set(opt).from(printDocRef.current).save();
+      setDownloadSuccess(true);
+      setTimeout(() => setDownloadSuccess(false), 4000);
+    } catch (err) {
+      console.error('Error generating PDF:', err);
+      alert('Failed to generate PDF. Please try again or use direct print.');
+    } finally {
+      setIsGeneratingPdf(false);
+    }
+  };
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-100 flex flex-col pb-16">
+      {/* Sticky Action Navigation Bar */}
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 py-3.5 shadow-xs">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+          {/* Back button & Title */}
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onBackToEdit}
+              className="gap-1.5 text-slate-700"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>Back to Edit</span>
+            </Button>
+            <div className="hidden sm:block h-5 w-px bg-slate-200" />
+            <div className="flex items-center gap-1.5 text-xs text-slate-500 truncate">
+              <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+              <span>PDF Target: </span>
+              <span className="font-mono font-semibold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
+                {pdfFilename}
+              </span>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handlePrint}
+              className="text-slate-700"
+            >
+              <Printer className="h-4 w-4 text-slate-500" />
+              <span>Print</span>
+            </Button>
+
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleDownloadPdf}
+              disabled={isGeneratingPdf}
+              className="bg-indigo-600 hover:bg-indigo-700 shadow-sm"
+            >
+              {isGeneratingPdf ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Generating PDF...</span>
+                </>
+              ) : downloadSuccess ? (
+                <>
+                  <FileCheck className="h-4 w-4 text-emerald-300" />
+                  <span>Downloaded!</span>
+                </>
+              ) : (
+                <>
+                  <Download className="h-4 w-4" />
+                  <span>Download PDF</span>
+                </>
+              )}
+            </Button>
+
+            <Button
+              variant="teal"
+              size="sm"
+              onClick={onNewPayslip}
+              className="bg-teal-600 hover:bg-teal-700"
+            >
+              <PlusCircle className="h-4 w-4" />
+              <span>New Payslip</span>
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Preview Container */}
+      <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 pt-6">
+        {downloadSuccess && (
+          <div className="max-w-[800px] mx-auto mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <FileCheck className="h-4 w-4 text-emerald-600" />
+              <span>
+                Successfully saved <strong>{pdfFilename}</strong>. You can now click "New Payslip" to generate the next one!
+              </span>
+            </div>
+          </div>
+        )}
+
+        <div className="overflow-x-auto pb-8">
+          <PayslipDocument data={data} innerRef={printDocRef} />
+        </div>
+      </main>
+    </div>
+  );
+};
