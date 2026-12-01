@@ -37,7 +37,7 @@ export const SalarySection: React.FC<SalarySectionProps> = ({ data, onChange }) 
           Salary Details & Compensation
         </CardTitle>
         <CardDescription>
-          Specify earnings, advance deductions, and configure currency.
+          Specify earnings, advance, deductions, and configure currency.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -128,7 +128,7 @@ export const SalarySection: React.FC<SalarySectionProps> = ({ data, onChange }) 
           </div>
         </div>
 
-        {/* Advance & Other (with editable label) */}
+        {/* Advance & Deductions (Side by Side) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
           {/* Advance */}
           <div>
@@ -151,42 +151,63 @@ export const SalarySection: React.FC<SalarySectionProps> = ({ data, onChange }) 
             </p>
           </div>
 
-          {/* CRITICAL: Other with Editable Label */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="otherAmount" optional className="text-[#8B6508] mb-0">
-                <Edit3 className="h-3 w-3 mr-1 inline" />
-                Custom Allowance / Other
-              </Label>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div>
-                <Input
-                  id="otherLabel"
-                  placeholder="Label e.g. Bonus, Allowance"
-                  value={data.otherLabel}
-                  onChange={(e) => handleUpdate({ otherLabel: e.target.value })}
-                  className="font-medium text-[#2D2D2D] bg-[#FAF9F6]"
-                  title="Editable Label"
-                />
-              </div>
-              <div>
-                <Input
-                  id="otherAmount"
-                  type="number"
-                  min="0"
-                  step="any"
-                  prefixNode={<span className="font-bold text-[#8C8275]">{currencySymbol}</span>}
-                  placeholder="0.00"
-                  value={data.otherAmount}
-                  onChange={(e) => handleUpdate({ otherAmount: e.target.value })}
-                />
-              </div>
-            </div>
-            <p className="text-[11px] text-[#7E776C]">
-              You can rename this label (e.g. "Bonus", "Stipend", "Commission").
+          {/* Deductions (NEW) */}
+          <div>
+            <Label htmlFor="deductionsAmount" optional className="text-[#2D2D2D]">
+              <ArrowDownRight className="h-3.5 w-3.5 text-rose-600 mr-1 inline" />
+              Deductions
+            </Label>
+            <Input
+              id="deductionsAmount"
+              type="number"
+              min="0"
+              step="any"
+              prefixNode={<span className="font-bold text-[#8C8275]">{currencySymbol}</span>}
+              placeholder="0.00"
+              value={data.deductions ?? ''}
+              onChange={(e) => handleUpdate({ deductions: e.target.value })}
+            />
+            <p className="mt-1 text-[11px] text-[#7E776C]">
+              Taxes, insurance, unpaid leave, or other standard deductions.
             </p>
           </div>
+        </div>
+
+        {/* CRITICAL: Other with Editable Label */}
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between">
+            <Label htmlFor="otherAmount" optional className="text-[#8B6508] mb-0">
+              <Edit3 className="h-3 w-3 mr-1 inline" />
+              Custom Allowance / Other
+            </Label>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <Input
+                id="otherLabel"
+                placeholder="Label e.g. Bonus, Allowance"
+                value={data.otherLabel}
+                onChange={(e) => handleUpdate({ otherLabel: e.target.value })}
+                className="font-medium text-[#2D2D2D] bg-[#FAF9F6]"
+                title="Editable Label"
+              />
+            </div>
+            <div>
+              <Input
+                id="otherAmount"
+                type="number"
+                min="0"
+                step="any"
+                prefixNode={<span className="font-bold text-[#8C8275]">{currencySymbol}</span>}
+                placeholder="0.00"
+                value={data.otherAmount}
+                onChange={(e) => handleUpdate({ otherAmount: e.target.value })}
+              />
+            </div>
+          </div>
+          <p className="text-[11px] text-[#7E776C]">
+            You can rename this label (e.g. "Bonus", "Stipend", "Commission").
+          </p>
         </div>
 
         {/* Net Pay Summary Card */}
@@ -197,15 +218,19 @@ export const SalarySection: React.FC<SalarySectionProps> = ({ data, onChange }) 
                 Net Pay Summary
               </span>
               <p className="text-xs text-[#EAE6DC]">
-                Formula: (Basic + Full-time + Overtime + {data.otherLabel || 'Other'}) - Advance
+                Formula: (Basic + Full-time + Overtime + {data.otherLabel || 'Other'}) - (Advance + Deductions)
               </p>
-              <div className="flex items-center gap-4 pt-1 text-xs text-[#DCD5C5]">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-xs text-[#DCD5C5]">
                 <span>
                   Gross: <strong className="text-white">{formatCurrency(grossPay, data.currency)}</strong>
                 </span>
                 <span>•</span>
                 <span>
                   Advance: <strong className="text-[#F4E7C5]">{formatCurrency(Number(data.advance) || 0, data.currency)}</strong>
+                </span>
+                <span>•</span>
+                <span>
+                  Deductions: <strong className="text-rose-300">{formatCurrency(Number(data.deductions) || 0, data.currency)}</strong>
                 </span>
               </div>
             </div>

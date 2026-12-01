@@ -14,8 +14,13 @@ export const CURRENCIES: Record<Currency, CurrencyConfig> = {
   USD: { code: 'USD', symbol: '$', label: 'USD ($)', name: 'US Dollar' },
 };
 
+export type LogoAlignment = 'left' | 'center' | 'right';
+export type LogoSize = 'small' | 'medium' | 'large';
+
 export interface CompanyDetails {
   logo: string; // base64 data url or svg
+  logoAlignment?: LogoAlignment;
+  logoSize?: LogoSize;
   name: string;
   address: string;
   taxNif: string;
@@ -56,6 +61,7 @@ export interface SalaryDetails {
   fullTimeSalary: string;
   overtimeSalary: string;
   advance: string;
+  deductions?: string;
   otherLabel: string; // editable label, default "Other"
   otherAmount: string;
 }

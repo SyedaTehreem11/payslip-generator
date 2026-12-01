@@ -43,7 +43,22 @@ describe('calculations utility', () => {
   });
 
   describe('calculateNetPay', () => {
-    it('calculates Net Pay = (Basic + Full-time + Overtime + Other) - Advance', () => {
+    it('calculates Net Pay = (Basic + Full-time + Overtime + Other) - (Advance + Deductions)', () => {
+      const salary = {
+        currency: 'USD' as const,
+        basicSalary: '3000',
+        fullTimeSalary: '1000',
+        overtimeSalary: '500',
+        advance: '200',
+        deductions: '150',
+        otherLabel: 'Bonus',
+        otherAmount: '300',
+      };
+      // Net = 4800 - (200 + 150) = 4450
+      expect(calculateNetPay(salary)).toBe(4450);
+    });
+
+    it('calculates Net Pay correctly when deductions is omitted or empty', () => {
       const salary = {
         currency: 'USD' as const,
         basicSalary: '3000',
@@ -57,21 +72,23 @@ describe('calculations utility', () => {
       expect(calculateNetPay(salary)).toBe(4600);
     });
 
-    it('works when advance is 0 or not provided', () => {
+    it('works when advance and deductions are 0 or not provided', () => {
       const salary = {
         basicSalary: '5000',
         fullTimeSalary: '',
         overtimeSalary: '',
         advance: '',
+        deductions: '',
         otherAmount: '',
       };
       expect(calculateNetPay(salary)).toBe(5000);
     });
 
-    it('handles advance exceeding gross pay', () => {
+    it('handles advance + deductions exceeding gross pay', () => {
       const salary = {
         basicSalary: '1000',
-        advance: '1200',
+        advance: '800',
+        deductions: '400',
       };
       expect(calculateNetPay(salary)).toBe(-200);
     });

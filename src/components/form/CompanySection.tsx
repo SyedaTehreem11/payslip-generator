@@ -1,11 +1,21 @@
 import * as React from 'react';
-import { CompanyDetails } from '../../types/payslip';
+import { CompanyDetails, LogoAlignment, LogoSize } from '../../types/payslip';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../ui/card';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Textarea } from '../ui/textarea';
 import { Button } from '../ui/button';
-import { Building2, Upload, Trash2, Image as ImageIcon } from 'lucide-react';
+import { Select } from '../ui/select';
+import { cn } from '../../utils/cn';
+import {
+  Building2,
+  Upload,
+  Trash2,
+  Image as ImageIcon,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+} from 'lucide-react';
 
 interface CompanySectionProps {
   data: CompanyDetails;
@@ -62,60 +72,115 @@ export const CompanySection: React.FC<CompanySectionProps> = ({ data, onChange }
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Logo Upload */}
-        <div>
-          <Label>Company Logo</Label>
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-3.5 rounded-xl border border-dashed border-[#DCD5C5] bg-white/70 hover:bg-white transition-colors">
-            {data.logo ? (
-              <div className="relative group flex items-center justify-center h-16 w-24 bg-white rounded-lg border border-[#EAE6DC] overflow-hidden shadow-xs shrink-0">
-                <img
-                  src={data.logo}
-                  alt="Company Logo Preview"
-                  className="max-h-full max-w-full object-contain p-1"
-                />
-              </div>
-            ) : (
-              <div className="flex items-center justify-center h-16 w-24 bg-[#FAF9F6] rounded-lg border border-[#EAE6DC] text-[#9E988E] shrink-0">
-                <ImageIcon className="h-6 w-6 stroke-1 text-[#C5A059]" />
-              </div>
-            )}
+        {/* Logo Upload & Customization */}
+        <div className="space-y-3">
+          <Label optional>Company Logo</Label>
+          <div className="flex flex-col gap-4 p-3.5 rounded-xl border border-dashed border-[#DCD5C5] bg-white/70 hover:bg-white transition-colors">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+              {data.logo ? (
+                <div className="relative group flex items-center justify-center h-16 w-24 bg-white rounded-lg border border-[#EAE6DC] overflow-hidden shadow-xs shrink-0">
+                  <img
+                    src={data.logo}
+                    alt="Company Logo Preview"
+                    className="max-h-full max-w-full object-contain p-1"
+                  />
+                </div>
+              ) : (
+                <div className="flex items-center justify-center h-16 w-24 bg-[#FAF9F6] rounded-lg border border-[#EAE6DC] text-[#9E988E] shrink-0">
+                  <ImageIcon className="h-6 w-6 stroke-1 text-[#C5A059]" />
+                </div>
+              )}
 
-            <div className="flex-1 space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  id="logo-upload"
-                  accept="image/png,image/jpeg,image/webp,image/svg+xml"
-                  onChange={handleLogoUpload}
-                  className="hidden"
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="bg-white hover:bg-[#FAF9F6]"
-                >
-                  <Upload className="h-3.5 w-3.5 text-[#6B655B]" />
-                  {data.logo ? 'Change Logo' : 'Upload Logo'}
-                </Button>
-
-                {data.logo && (
+              <div className="flex-1 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    id="logo-upload"
+                    accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                    onChange={handleLogoUpload}
+                    className="hidden"
+                  />
                   <Button
                     type="button"
-                    variant="danger"
+                    variant="outline"
                     size="sm"
-                    onClick={handleRemoveLogo}
+                    onClick={() => fileInputRef.current?.click()}
+                    className="bg-white hover:bg-[#FAF9F6]"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Remove
+                    <Upload className="h-3.5 w-3.5 text-[#6B655B]" />
+                    {data.logo ? 'Change Logo' : 'Upload Logo'}
                   </Button>
-                )}
+
+                  {data.logo && (
+                    <Button
+                      type="button"
+                      variant="danger"
+                      size="sm"
+                      onClick={handleRemoveLogo}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Remove
+                    </Button>
+                  )}
+                </div>
+                <p className="text-[11px] text-[#7E776C]">
+                  Supports PNG, JPG, WEBP, SVG (stored safely in local storage)
+                </p>
               </div>
-              <p className="text-[11px] text-[#7E776C]">
-                Supports PNG, JPG, WEBP, SVG (stored safely in local storage)
-              </p>
+            </div>
+
+            {/* Logo Alignment & Size Controls */}
+            <div className="pt-3 border-t border-[#EAE6DC] grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Alignment: Left, Center, Right */}
+              <div>
+                <Label className="mb-1.5">Logo Alignment</Label>
+                <div className="inline-flex w-full rounded-xl bg-[#FAF9F6] p-1 border border-[#DCD5C5] shadow-2xs">
+                  {(
+                    [
+                      { value: 'left', label: 'Left', icon: AlignLeft },
+                      { value: 'center', label: 'Center', icon: AlignCenter },
+                      { value: 'right', label: 'Right', icon: AlignRight },
+                    ] as const
+                  ).map(({ value, label, icon: Icon }) => {
+                    const currentAlignment = data.logoAlignment || 'left';
+                    const isSelected = currentAlignment === value;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => handleFieldChange('logoAlignment', value as LogoAlignment)}
+                        className={cn(
+                          'flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all',
+                          isSelected
+                            ? 'bg-[#B8860B] text-white shadow-xs font-semibold'
+                            : 'text-[#554F47] hover:text-[#2D2D2D] hover:bg-white'
+                        )}
+                      >
+                        <Icon className="h-3.5 w-3.5" />
+                        <span>{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Size: Small, Medium, Large */}
+              <div>
+                <Label htmlFor="logoSize" className="mb-1.5">
+                  Logo Size
+                </Label>
+                <Select
+                  id="logoSize"
+                  value={data.logoSize || 'medium'}
+                  onChange={(e) => handleFieldChange('logoSize', e.target.value as LogoSize)}
+                  options={[
+                    { value: 'small', label: 'Small' },
+                    { value: 'medium', label: 'Medium' },
+                    { value: 'large', label: 'Large' },
+                  ]}
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -123,7 +188,9 @@ export const CompanySection: React.FC<CompanySectionProps> = ({ data, onChange }
         {/* Company Name & Tax NIF */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <Label htmlFor="companyName">Company Name</Label>
+            <Label htmlFor="companyName" optional>
+              Company Name
+            </Label>
             <Input
               id="companyName"
               placeholder="e.g. Apex Global Technologies Ltd."

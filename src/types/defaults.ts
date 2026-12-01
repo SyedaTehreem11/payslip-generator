@@ -15,6 +15,8 @@ export function createEmptyPayslip(): PayslipData {
     updatedAt: new Date().toISOString(),
     company: {
       logo: '',
+      logoAlignment: 'left',
+      logoSize: 'medium',
       name: '',
       address: '',
       taxNif: '',
@@ -48,6 +50,7 @@ export function createEmptyPayslip(): PayslipData {
       fullTimeSalary: '',
       overtimeSalary: '',
       advance: '',
+      deductions: '',
       otherLabel: 'Other',
       otherAmount: '',
     },

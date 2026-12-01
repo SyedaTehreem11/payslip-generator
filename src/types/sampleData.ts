@@ -6,6 +6,8 @@ export const SAMPLE_PAYSLIP: PayslipData = {
   updatedAt: new Date().toISOString(),
   company: {
     logo: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="40" viewBox="0 0 120 40"><rect width="120" height="40" rx="8" fill="%232D2D2D"/><circle cx="24" cy="20" r="10" fill="%23B8860B"/><path d="M19 20 L23 24 L29 16" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><text x="42" y="25" fill="%23C5A059" font-family="sans-serif" font-size="13" font-weight="bold">APEX</text><text x="80" y="25" fill="%23FAF4E6" font-family="sans-serif" font-size="13" font-weight="300">TECH</text></svg>',
+    logoAlignment: 'left',
+    logoSize: 'medium',
     name: 'Apex Global Technologies Ltd.',
     address: 'Suite 400, Innovation Tower, Silicon Avenue\nTech District, CA 94016, United States',
     taxNif: 'US-EIN-84-2910384',
@@ -39,6 +41,7 @@ export const SAMPLE_PAYSLIP: PayslipData = {
     fullTimeSalary: '800',
     overtimeSalary: '350',
     advance: '250',
+    deductions: '100',
     otherLabel: 'Performance Bonus',
     otherAmount: '500',
   },

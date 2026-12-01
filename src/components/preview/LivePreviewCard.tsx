@@ -33,6 +33,7 @@ export const LivePreviewCard: React.FC<LivePreviewCardProps> = ({
   const grossPay = calculateGrossPay(data.salary);
   const netPay = calculateNetPay(data.salary);
   const advance = parseAmount(data.salary.advance);
+  const deductions = parseAmount(data.salary.deductions);
 
   const monthRange = getMonthDateRange(data.payPeriod.salaryMonth);
   const paymentDate = resolvePayDate(
@@ -73,9 +74,11 @@ export const LivePreviewCard: React.FC<LivePreviewCardProps> = ({
               </div>
             )}
             <div className="min-w-0">
-              <p className="font-bold text-[#2D2D2D] truncate">
-                {data.company.name || 'Company Name'}
-              </p>
+              {data.company.name.trim() && (
+                <p className="font-bold text-[#2D2D2D] truncate">
+                  {data.company.name}
+                </p>
+              )}
               <p className="text-[11px] text-[#7E776C] truncate">
                 {data.employee.fullName ? (
                   <span className="text-[#2D2D2D] font-medium">{data.employee.fullName}</span>
@@ -119,6 +122,12 @@ export const LivePreviewCard: React.FC<LivePreviewCardProps> = ({
             <div className="flex justify-between text-rose-700">
               <span>Advance Deducted</span>
               <span className="font-medium">-{formatCurrency(advance, currency)}</span>
+            </div>
+          )}
+          {deductions > 0 && (
+            <div className="flex justify-between text-rose-700">
+              <span>Deductions</span>
+              <span className="font-medium">-{formatCurrency(deductions, currency)}</span>
             </div>
           )}
           <div className="pt-2 border-t border-[#EAE6DC] flex justify-between items-baseline">

@@ -25,12 +25,13 @@ export function calculateGrossPay(salary: Partial<SalaryDetails>): number {
 }
 
 /**
- * Calculates Net Pay = (Basic + Full-time + Overtime + Other) - Advance
+ * Calculates Net Pay = (Basic + Full-time + Overtime + Other) - (Advance + Deductions)
  */
 export function calculateNetPay(salary: Partial<SalaryDetails>): number {
   const gross = calculateGrossPay(salary);
   const advance = parseAmount(salary.advance);
-  return gross - advance;
+  const deductions = parseAmount(salary.deductions);
+  return gross - (advance + deductions);
 }
 
 /**
