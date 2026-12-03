@@ -7,7 +7,7 @@ import {
   minutesToHours,
   parseAmount,
 } from '../../utils/calculations';
-import { getMonthDateRange, resolvePayDate } from '../../utils/dateUtils';
+import { formatPdfPayPeriod, resolvePayDate } from '../../utils/dateUtils';
 import { Button } from '../ui/button';
 import {
   Eye,
@@ -35,7 +35,7 @@ export const LivePreviewCard: React.FC<LivePreviewCardProps> = ({
   const advance = parseAmount(data.salary.advance);
   const deductions = parseAmount(data.salary.deductions);
 
-  const monthRange = getMonthDateRange(data.payPeriod.salaryMonth);
+  const periodDisplay = formatPdfPayPeriod(data.payPeriod) || 'Select start and end dates';
   const paymentDate = resolvePayDate(
     data.payPeriod.payDateOption,
     data.payPeriod.salaryMonth,
@@ -92,14 +92,24 @@ export const LivePreviewCard: React.FC<LivePreviewCardProps> = ({
 
         {/* Period & Payment Date */}
         <div className="space-y-1.5 p-3 rounded-xl bg-white/80 border border-[#EAE6DC]">
-          <div className="flex justify-between items-center text-[11px]">
-            <span className="text-[#6B655B]">Period:</span>
-            <span className="font-semibold text-[#2D2D2D]">{monthRange.formattedRange}</span>
+          <div className="flex justify-between items-start gap-2 text-[11px]">
+            <span className="text-[#6B655B] shrink-0">Period:</span>
+            <span className="font-semibold text-[#2D2D2D] text-right break-words">
+              {periodDisplay}
+            </span>
           </div>
           <div className="flex justify-between items-center text-[11px]">
             <span className="text-[#6B655B]">Pay Date:</span>
             <span className="font-semibold text-[#8B6508]">{paymentDate}</span>
           </div>
+          {data.bank.iban?.trim() && (
+            <div className="flex justify-between items-start gap-2 text-[11px]">
+              <span className="text-[#6B655B] shrink-0">IBAN / Account No:</span>
+              <span className="font-mono font-semibold text-[#2D2D2D] text-right break-all">
+                {data.bank.iban.trim()}
+              </span>
+            </div>
+          )}
           <div className="flex justify-between items-center text-[11px]">
             <span className="text-[#6B655B]">Work Tracked:</span>
             <span className="font-semibold text-[#2D2D2D]">

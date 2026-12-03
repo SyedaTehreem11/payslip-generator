@@ -110,19 +110,36 @@ describe('dateUtils', () => {
       customPayDate: '',
     };
 
-    it('displays "Salary of Month [Month Name] [Year]" when selected by month', () => {
+    it('displays "Salary of Month [Month Name] [Year]" when mode is By Month', () => {
       expect(formatPdfPayPeriod(basePayPeriod)).toBe('Salary of Month October 2026');
+      expect(
+        formatPdfPayPeriod({
+          ...basePayPeriod,
+          salaryMonth: '2026-11',
+        })
+      ).toBe('Salary of Month November 2026');
     });
 
-    it('displays "Salary of Month [Month Name] [Year]" when custom range matches a full calendar month', () => {
+    it('displays the month label when a custom period spans a full calendar month', () => {
       expect(
         formatPdfPayPeriod({
           ...basePayPeriod,
           isCustomPeriod: true,
-          customStartDate: '2026-10-01',
-          customEndDate: '2026-10-31',
+          customStartDate: '2026-11-01',
+          customEndDate: '2026-11-30',
         })
-      ).toBe('Salary of Month October 2026');
+      ).toBe('Salary of Month November 2026');
+    });
+
+    it('displays exact date range for a partial custom period', () => {
+      expect(
+        formatPdfPayPeriod({
+          ...basePayPeriod,
+          isCustomPeriod: true,
+          customStartDate: '2026-11-01',
+          customEndDate: '2026-11-15',
+        })
+      ).toBe('1st November 2026 – 15th November 2026');
     });
 
     it('displays exact date range when custom/cutoff period is not a full calendar month', () => {

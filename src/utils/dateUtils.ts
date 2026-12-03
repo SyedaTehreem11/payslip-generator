@@ -215,9 +215,9 @@ export function isFullCalendarMonth(startDateStr: string, endDateStr: string): b
 }
 
 /**
- * Smart Pay Period formatting for PDF:
- * - If full calendar month: "Salary of Month [Month Name] [Year]" (e.g., "Salary of Month October 2026")
- * - If custom/cutoff period: exact date range (e.g., "1st October 2026 – 30th October 2026")
+ * Smart Pay Period formatting for PDF & Live Preview:
+ * - Full calendar months: "Salary of Month [Month Name] [Year]" (e.g., "Salary of Month November 2026")
+ * - Partial custom ranges: exact date range (e.g., "1st November 2026 – 15th November 2026")
  */
 export function formatPdfPayPeriod(payPeriod: PayPeriodDetails): string {
   if (!payPeriod.isCustomPeriod) {
@@ -231,10 +231,7 @@ export function formatPdfPayPeriod(payPeriod: PayPeriodDetails): string {
   }
 
   if (isFullCalendarMonth(customStartDate, customEndDate)) {
-    const [yearStr, monthStr] = customStartDate.split('-');
-    const year = parseInt(yearStr, 10);
-    const monthIndex = parseInt(monthStr, 10) - 1;
-    const monthName = MONTH_NAMES[monthIndex];
+    const { monthName, year } = getMonthDateRange(customStartDate.slice(0, 7));
     return `Salary of Month ${monthName} ${year}`;
   }
 
