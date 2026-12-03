@@ -6,7 +6,10 @@ import {
   getMonthDateRange,
   resolvePayDate,
   generatePdfFilename,
+  isFullCalendarMonth,
+  formatPdfPayPeriod,
 } from './dateUtils';
+import { PayPeriodDetails } from '../types/payslip';
 
 describe('dateUtils', () => {
   describe('getOrdinalSuffix', () => {
@@ -76,6 +79,72 @@ describe('dateUtils', () => {
 
     it('strips special symbols cleanly', () => {
       expect(generatePdfFilename('John Doe (Senior)', '2025-10')).toBe('JohnDoeSenior_Payslip_October2025.pdf');
+    });
+  });
+
+  describe('isFullCalendarMonth', () => {
+    it('returns true for exact full calendar months including leap years', () => {
+      expect(isFullCalendarMonth('2026-10-01', '2026-10-31')).toBe(true);
+      expect(isFullCalendarMonth('2026-09-01', '2026-09-30')).toBe(true);
+      expect(isFullCalendarMonth('2024-02-01', '2024-02-29')).toBe(true);
+      expect(isFullCalendarMonth('2025-02-01', '2025-02-28')).toBe(true);
+    });
+
+    it('returns false for cutoff, partial, or multi-month ranges', () => {
+      expect(isFullCalendarMonth('2026-10-01', '2026-10-30')).toBe(false);
+      expect(isFullCalendarMonth('2024-02-01', '2024-02-28')).toBe(false);
+      expect(isFullCalendarMonth('2026-09-15', '2026-10-14')).toBe(false);
+      expect(isFullCalendarMonth('2025-10-01', '2026-10-31')).toBe(false);
+      expect(isFullCalendarMonth('', '')).toBe(false);
+    });
+  });
+
+  describe('formatPdfPayPeriod', () => {
+    const basePayPeriod: PayPeriodDetails = {
+      frequency: 'Monthly',
+      salaryMonth: '2026-10',
+      isCustomPeriod: false,
+      customStartDate: '',
+      customEndDate: '',
+      payDateOption: 'last_day',
+      customPayDate: '',
+    };
+
+    it('displays "Salary of Month [Month Name] [Year]" when selected by month', () => {
+      expect(formatPdfPayPeriod(basePayPeriod)).toBe('Salary of Month October 2026');
+    });
+
+    it('displays "Salary of Month [Month Name] [Year]" when custom range matches a full calendar month', () => {
+      expect(
+        formatPdfPayPeriod({
+          ...basePayPeriod,
+          isCustomPeriod: true,
+          customStartDate: '2026-10-01',
+          customEndDate: '2026-10-31',
+        })
+      ).toBe('Salary of Month October 2026');
+    });
+
+    it('displays exact date range when custom/cutoff period is not a full calendar month', () => {
+      expect(
+        formatPdfPayPeriod({
+          ...basePayPeriod,
+          isCustomPeriod: true,
+          customStartDate: '2026-10-01',
+          customEndDate: '2026-10-30',
+        })
+      ).toBe('1st October 2026 – 30th October 2026');
+    });
+
+    it('returns empty string when custom period dates are incomplete', () => {
+      expect(
+        formatPdfPayPeriod({
+          ...basePayPeriod,
+          isCustomPeriod: true,
+          customStartDate: '',
+          customEndDate: '',
+        })
+      ).toBe('');
     });
   });
 });

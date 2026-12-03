@@ -8,9 +8,8 @@ import {
   parseAmount,
 } from '../../utils/calculations';
 import {
-  getMonthDateRange,
   resolvePayDate,
-  formatOrdinalDate,
+  formatPdfPayPeriod,
 } from '../../utils/dateUtils';
 import { Clock, Calendar } from 'lucide-react';
 import { cn } from '../../utils/cn';
@@ -68,15 +67,7 @@ export const PayslipDocument: React.FC<PayslipDocumentProps> = ({ data, innerRef
   const hasBankDetails = Boolean(bankName || beneficiaryName || iban);
 
   // Resolved dates
-  const monthRange = getMonthDateRange(data.payPeriod.salaryMonth);
-  const hasCustomPeriodDates = Boolean(
-    data.payPeriod.customStartDate && data.payPeriod.customEndDate
-  );
-  const periodString = data.payPeriod.isCustomPeriod
-    ? hasCustomPeriodDates
-      ? `${formatOrdinalDate(data.payPeriod.customStartDate)} – ${formatOrdinalDate(data.payPeriod.customEndDate)}`
-      : ''
-    : monthRange.formattedRange;
+  const periodString = formatPdfPayPeriod(data.payPeriod);
 
   const hasValidPayDate =
     data.payPeriod.payDateOption !== 'custom' || Boolean(data.payPeriod.customPayDate);
@@ -310,7 +301,7 @@ export const PayslipDocument: React.FC<PayslipDocumentProps> = ({ data, innerRef
             )}
             {iban && (
               <p className="text-[10px] font-mono text-[#6B655B] mt-0.5 break-all">
-                IBAN: {iban}
+                IBAN / Account No: {iban}
               </p>
             )}
           </div>

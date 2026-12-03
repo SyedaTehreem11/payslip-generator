@@ -1,4 +1,4 @@
-import { PayDateOption } from '../types/payslip';
+import { PayDateOption, PayPeriodDetails } from '../types/payslip';
 
 export const MONTH_NAMES = [
   'January',
@@ -189,4 +189,54 @@ export function generatePdfFilename(employeeName: string, ymStr: string): string
   const monthYear = `${monthName}${year}`;
 
   return `${finalName}_Payslip_${monthYear}.pdf`;
+}
+
+/**
+ * Checks whether a YYYY-MM-DD start and end date span an exact full calendar month
+ * (from the 1st day to the last day of that same month and year).
+ */
+export function isFullCalendarMonth(startDateStr: string, endDateStr: string): boolean {
+  if (!startDateStr || !endDateStr) return false;
+
+  const startParts = startDateStr.split('-').map((p) => parseInt(p, 10));
+  const endParts = endDateStr.split('-').map((p) => parseInt(p, 10));
+
+  if (startParts.length !== 3 || endParts.length !== 3) return false;
+  if (startParts.some(isNaN) || endParts.some(isNaN)) return false;
+
+  const [startYear, startMonth, startDay] = startParts;
+  const [endYear, endMonth, endDay] = endParts;
+
+  if (startYear !== endYear || startMonth !== endMonth) return false;
+  if (startMonth < 1 || startMonth > 12) return false;
+
+  const lastDayOfMonth = new Date(startYear, startMonth, 0).getDate();
+  return startDay === 1 && endDay === lastDayOfMonth;
+}
+
+/**
+ * Smart Pay Period formatting for PDF:
+ * - If full calendar month: "Salary of Month [Month Name] [Year]" (e.g., "Salary of Month October 2026")
+ * - If custom/cutoff period: exact date range (e.g., "1st October 2026 – 30th October 2026")
+ */
+export function formatPdfPayPeriod(payPeriod: PayPeriodDetails): string {
+  if (!payPeriod.isCustomPeriod) {
+    const { monthName, year } = getMonthDateRange(payPeriod.salaryMonth);
+    return `Salary of Month ${monthName} ${year}`;
+  }
+
+  const { customStartDate, customEndDate } = payPeriod;
+  if (!customStartDate || !customEndDate) {
+    return '';
+  }
+
+  if (isFullCalendarMonth(customStartDate, customEndDate)) {
+    const [yearStr, monthStr] = customStartDate.split('-');
+    const year = parseInt(yearStr, 10);
+    const monthIndex = parseInt(monthStr, 10) - 1;
+    const monthName = MONTH_NAMES[monthIndex];
+    return `Salary of Month ${monthName} ${year}`;
+  }
+
+  return `${formatOrdinalDate(customStartDate)} – ${formatOrdinalDate(customEndDate)}`;
 }
